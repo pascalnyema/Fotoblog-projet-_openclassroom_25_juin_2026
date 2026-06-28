@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- 1. En-tête globale de la page -->
+<header class="home-header" style="margin-bottom: 20px; border-bottom: 2px solid #eaeaea; padding-bottom: 10px;">
+    <h2>Bienvenue sur le blog</h2>
+</header>
+
+<!-- Structure à deux colonnes (Barre latérale à gauche + Flux à droite) -->
+<div class="home-container" style="display: flex; gap: 40px; align-items: flex-start;">
+
+    <!-- 2. Barre latérale gauche (Profil utilisateur) -->
+    <aside class="sidebar" style="width: 250px; flex-shrink: 0; background-color: #f8f9fa; border: 1px solid #ddd; padding: 20px; border-radius: 8px; text-align: center;">
+        
+        <!-- Affichage de la photo de profil -->
+        <div class="profile-photo-container" style="margin-bottom: 15px;">
+            {% if request.user.profile_photo %}
+                <img src="{{ request.user.profile_photo.url }}" alt="Photo de {{ request.user.username }}" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 3px solid #4caf50;">
+            {% else %}
+                <!-- Bloc gris temporaire si l'utilisateur n'a pas encore de photo -->
+                <div style="width: 150px; height: 150px; border-radius: 50%; background-color: #ccc; display: inline-block; line-height: 150px; color: #666; font-size: 0.9em;">Pas de photo</div>
+            {% endif %}
+        </div>
+
+        <!-- Affichage du nom juste en dessous de la photo -->
+        <h3 style="margin: 10px 0 20px 0; font-size: 1.2em; text-transform: capitalize;">
+            {{ request.user.first_name }} {{ request.user.last_name|default:request.user.username }}
+        </h3>
+
+        <!-- Liens rapides pour l'application -->
+        <div class="navigation-links" style="text-align: left; margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 15px;">
+            <p><a href="{% url 'photo_upload' %}" style="color: #4caf50; font-weight: bold; text-decoration: none;">➕ Télécharger une photo</a></p>
+        </div>
+
+        <!-- Formulaire discret pour ajouter ou modifier directement la photo de profil -->
+        <form method="post" enctype="multipart/form-data" style="text-align: left;">
+            {% csrf_token %}
+            <label style="font-size: 0.85em; font-weight: bold; display: block; margin-bottom: 5px; color: #555;">Changer la photo :</label>
+            <div style="font-size: 0.8em; margin-bottom: 10px;">
+                {{ profile_form.profile_photo }}
+            </div>
+            <button type="submit" name="change_profile_photo" style="width: 100%; background-color: #007bff; color: white; border: none; padding: 6px; border-radius: 4px; cursor: pointer; font-size: 0.9em;">
+                Mettre à jour
+            </button>
+        </form>
+    </aside>
+
+    <!-- 3. Flux de photos à droite (votre code original arrangé en grille) -->
+    <main class="photo-feed" style="flex-grow: 1;">
+        <h3 style="margin-top: 0; margin-bottom: 20px;">Flux de publications</h3>
+        
+        <div class="photos-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px;">
+            {% for photo in photos %}
+                <div class="photo-card" style="border: 1px solid #eee; padding: 10px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); text-align: center;">
+                    <img src="{{ photo.image.url }}" style="width: 100%; height: 180px; object-fit: cover; border-radius: 4px;">
+                    <p style="margin: 10px 0 0 0; font-weight: 500; color: #333;">{{ photo.caption }}</p>
+                </div>
+            {% empty %}
+                <p style="color: #777; font-style: italic;">Aucune photo partagée pour le moment.</p>
+            {% endfor %}
+        </div>
+    </main>
+
+</div>
+{% endblock content %}

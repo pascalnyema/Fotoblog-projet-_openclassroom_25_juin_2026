@@ -1,5 +1,5 @@
 """
-URL configuration for Fotoblog project.
+URL configuration for fotoblog project.
 
 The `urlpatterns` list routes URLs to views. For more information please see:
     https://docs.djangoproject.com/en/6.0/topics/http/urls/
@@ -16,7 +16,19 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+import authentification.views
+import blog.views
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', authentification.views.login_page, name='login'),
+    path('logout/', authentification.views.logout_user, name='logout'),
+    path('home/', blog.views.home, name='home'),
+    path('signup/', authentification.views.signup_page, name='signup'),
+     path('photo/upload/', blog.views.photo_upload, name='photo_upload')    
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

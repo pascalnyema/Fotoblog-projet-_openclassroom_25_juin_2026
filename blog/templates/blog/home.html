@@ -29,7 +29,7 @@
 
         <!-- Liens rapides pour l'application -->
         <div class="navigation-links" style="text-align: left; margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 15px;">
-            <p><a href="{% url 'photo_upload' %}" style="color: #4caf50; font-weight: bold; text-decoration: none;">➕ Télécharger une photo</a></p>
+            <p><a href="{% url 'photo_upload' %}" style="color: #4caf50; font-weight: bold; text-decoration: none;">➕ Télécharger une photoo</a></p>
         </div>
 
         <!-- Formulaire discret pour ajouter ou modifier directement la photo de profil -->
@@ -40,7 +40,7 @@
                 {{ profile_form.profile_photo }}
             </div>
             <button type="submit" name="change_profile_photo" style="width: 100%; background-color: #007bff; color: white; border: none; padding: 6px; border-radius: 4px; cursor: pointer; font-size: 0.9em;">
-                Mettre à jour
+                Mettre à jour la photo de profil
             </button>
         </form>
     </aside>
@@ -59,6 +59,17 @@
                 <p style="color: #777; font-style: italic;">Aucune photo partagée pour le moment.</p>
             {% endfor %}
         </div>
+        <h2>Blog</h2>
+    <div class="grid-container">
+        {% for blog in blogs %}
+            <div class="post">
+                <a href="{% url 'view_blog' blog.id %}">
+                    <h4>Billet : {{ blog.title }}</h4>
+                    <img src="{{ blog.photo.image.url }}">
+                </a>
+            </div>
+        {% endfor %}
+    </div>
     </main>
 
 </div>

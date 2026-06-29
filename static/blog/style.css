@@ -1,0 +1,69 @@
+/* Structure globale en deux colonnes */
+body {
+    margin: 0;
+    font-family: sans-serif;
+}
+
+.wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Barre latérale gauche (Sombre) */
+.sidebar {
+    width: 280px;
+    background-color: #112211; /* Vert très sombre */
+    color: #ffffff;
+    padding: 30px 20px;
+    box-sizing: border-box;
+}
+
+.sidebar h1.logo {
+    margin-top: 0;
+    font-size: 2rem;
+}
+
+.sidebar .nav-links {
+    list-style: none;
+    padding: 0;
+    margin-top: 40px;
+}
+
+.sidebar .nav-links li {
+    margin-bottom: 15px;
+}
+
+.sidebar .nav-links a {
+    color: #cccccc;
+    text-decoration: none;
+    font-size: 1.1rem;
+}
+
+.sidebar .nav-links a:hover {
+    color: #ffffff;
+}
+
+/* Zone de contenu principale droite (Blanche) */
+.main-content {
+    flex: 1;
+    padding: 40px;
+    background-color: #ffffff;
+}
+
+/* Style pour l'avatar dans la barre latérale verte */
+.sidebar-profile-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%; /* Rend la photo parfaitement ronde comme sur les réseaux */
+    object-fit: cover;  /* Empêche l'image d'être écrasée ou déformée */
+    margin: 15px auto;  /* Centre l'image et ajoute de l'espace vertical */
+    display: block;
+    border: 3px solid rgba(255, 255, 255, 0.2); /* Ajoute une légère bordure élégante */
+}
+
+/* Centre également le texte de salutation au-dessus */
+.sidebar .user-greeting {
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: 5px;
+}

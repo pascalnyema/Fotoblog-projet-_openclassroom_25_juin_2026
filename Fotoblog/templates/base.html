@@ -1,14 +1,41 @@
-# templates/base.html
-<html>
-    <head>
-        <title>FotoBlog</title>
-    </head>
-    <body>
-        <h1>FotoBlog</h1>
-        {% block content %}{% endblock content %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>FotoBlog</title>
+    <link rel="stylesheet" href="{% static 'blog/style.css' %}">
+</head>
+<body>
+    <div class="wrapper">
+        
+        <!-- MODIFICATION ICI : On n'affiche la barre latérale QUE si l'utilisateur est connecté -->
+        {% if request.user.is_authenticated %}
+        <nav class="sidebar">
+            <h1 class="logo">FotoBlog</h1>
+            <p class="user-greeting">Salut, {{ request.user.username }} !</p>
+            
+            {% if request.user.profile_photo %}
+                <img src="{{ request.user.profile_photo.url }}" class="sidebar-profile-avatar" alt="Photo de profil">
+            {% else %}
+                <div class="sidebar-profile-avatar-placeholder">Pas de photo</div>
+            {% endif %}
 
-         {% if user.is_authenticated %}
-            <p>Vous êtes connecté en tant que {{ request.user }}. <a href="{% url 'logout' %}">Se déconnecter</a></p>
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}">Accueil</a></li>
+                <li><a href="{% url 'blog_create' %}">Écrire un billet</a></li>
+                <li><a href="{% url 'photo_upload' %}">Télécharger une photo</a></li>
+                <li><p><a href="{% url 'create_multiple_photos' %}">Télécharger plusieurs photos</a></p></li>
+                <li><a href="{% url 'logout' %}">Se déconnecter</a></li>
+            </ul>
+        </nav>
         {% endif %}
-    </body>
+
+        <!-- CONTENU PRINCIPAL -->
+        <main class="main-content">
+            {% block content %}
+            {% endblock content %}
+        </main>
+    </div>
+</body>
 </html>

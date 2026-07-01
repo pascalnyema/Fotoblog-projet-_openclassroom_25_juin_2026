@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required , permission_required
 from . import forms
 from . import models
 from authentification.forms import UploadProfilePhotoForm
@@ -33,6 +33,7 @@ def home(request):
     return render(request, 'blog/home.html', context=context)
 
 @login_required
+@permission_required('blog.add_photo', raise_exception=True)  # le blog.add.photo = signifie nom de l'app. add(la permission que l'utilisateur peut faire) nom du modele. ces permissions sont créées en django lorque on créé un modèle lorsque tu es dans le fichiers forms.py de l'application  X et il y'a add, change, delete, view. le .photo fait référence au modele sur lequel tu veux faire l'action (permission) , pour voir comment modifier une permission par rapport à utilisateur ou groupe de utilisateur regarde le tuto de openclassrom attribuez des permissions en utilisant les groupes
 def photo_upload(request):
     form = forms.PhotoForm()
     if request.method == 'POST':
@@ -95,3 +96,14 @@ def blog_and_photo_upload(request):
 def view_blog(request, blog_id):
     blog = get_object_or_404(models.Blog, id=blog_id)
     return render(request, 'blog/blog.html', {'blog': blog})
+
+
+@login_required
+def follow_users(request):
+    form = forms.FollowUsersForm(instance=request.user)
+    if request.method == 'POST':
+        form = forms.FollowUsersForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            return redirect('home')
+    return render(request, 'blog/follow_users_form.html', context={'form': form})

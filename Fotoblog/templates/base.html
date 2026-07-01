@@ -24,8 +24,9 @@
             <ul class="nav-links">
                 <li><a href="{% url 'home' %}">Accueil</a></li>
                 <li><a href="{% url 'blog_create' %}">Écrire un billet</a></li>
-                <li><a href="{% url 'photo_upload' %}">Télécharger une photo</a></li>
+                <li> {% if perms.blog.add_photo %}<a href="{% url 'photo_upload' %}">Télécharger une photo</a> {% endif %}</li>
                 <li><p><a href="{% url 'create_multiple_photos' %}">Télécharger plusieurs photos</a></p></li>
+                <li><p><a href="{% url 'follow_users' %}">Suivre des utilisateurs</a></p></li>
                 <li><a href="{% url 'logout' %}">Se déconnecter</a></li>
             </ul>
         </nav>

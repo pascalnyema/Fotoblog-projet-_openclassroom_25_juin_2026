@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from PIL import Image
 # Create your models here.
 
 class Photo(models.Model):
@@ -7,6 +8,17 @@ class Photo(models.Model):
     caption = models.CharField(max_length=128, blank=True)
     uploader = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     date_created = models.DateTimeField(auto_now_add=True)
+    
+    IMAGE_MAX_SIZE = ( 850, 850)
+
+    def resize_image(self):                            # cette fonction me permet de redefinir la taille de chaque image enregistré dans la bdd
+        image = Image.open(self.image)
+        image.thumbnail(self.IMAGE_MAX_SIZE)
+        image.save(self.image.path)
+
+    def save(self, *args, **kwargs):                    # ici je redefeni la methode save() de la class photo pour qu'à chaque fois qu'il y aura une sauvegarde d'une nouvelle image qu'elle soit en même temps redimensieonner grace à la fonction plus haut
+        super().save(*args, **kwargs)
+        self.resize_image()
 
 class Blog(models.Model):
     photo = models.ForeignKey(Photo, null=True, on_delete=models.SET_NULL, blank=True)

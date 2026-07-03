@@ -20,5 +20,5 @@ class User(AbstractUser):
         'self',
         limit_choices_to={'role': CREATOR},
         symmetrical=False,
-        verbose_name='suit',
+        verbose_name='suit le',
     ) # la creation de la relation ( chant) plusieurs à plusieurs le self car on resste dans la table User, limit_choices_to ( defini quel type de user pourront etre suivi), symmetrical = false signifie que un utilisateur "abonné" peut suivre un utilisateur "createur" sans que ce dernier le suive en retour

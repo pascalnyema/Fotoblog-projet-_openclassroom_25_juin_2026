@@ -6,13 +6,23 @@ from authentification.forms import UploadProfilePhotoForm
 from blog.models import Photo
 from django.shortcuts import get_object_or_404
 from django.forms import formset_factory
+from django.db.models import Q
+from itertools import chain
 
 # Create your views here.
 @login_required
 def home(request):
     # 1. On récupère toutes les photos et blogs pour le flux de droite
-    photos = models.Photo.objects.all()
-    blogs = models.Blog.objects.all()
+    photos = models.Photo.objects.filter( Q(uploader__in=request.user.follows.all()) )
+    #blogs = models.Blog.objects.filter( uploader__in=request.user.follows.all()).exclude(blog_in=blogs)
+    blogs = models.Blog.objects.filter( contributors__in=request.user.follows.all() )
+
+    blogs_and_photos = sorted(
+        chain(blogs, photos),
+        key=lambda instance: instance.date_created,
+        reverse=True
+    )
+
     # 2. On traite le formulaire de modification de la photo de profil
     if request.method == 'POST' and 'change_profile_photo' in request.POST:
         # On passe "instance=request.user" pour écraser l'ancienne photo de l'utilisateur connecté
@@ -26,9 +36,11 @@ def home(request):
 
     # 3. On envoie le formulaire ET les photos au gabarit HTML
     context = {
-        'photos': photos,
+        #'photos': photos,
         'profile_form': profile_form,
-        'blogs': blogs
+       # 'blogs': blogs
+          
+          'blogs_and_photos': blogs_and_photos,
     }
     return render(request, 'blog/home.html', context=context)
 
@@ -82,6 +94,7 @@ def blog_and_photo_upload(request):
             blog.author = request.user
             blog.photo = photo
             blog.save()
+            blog.contributors.add(request.user, through_defaults={'contribution': 'Auteur principal'})
             return redirect('home')
 
     # Ces deux lignes sont maintenant correctement alignées en arrière (hors du bloc if)

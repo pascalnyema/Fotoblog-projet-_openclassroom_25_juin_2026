@@ -29,7 +29,7 @@
 
         <!-- Liens rapides pour l'application -->
         <div class="navigation-links" style="text-align: left; margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 15px;">
-            <p><a href="{% url 'photo_upload' %}" style="color: #4caf50; font-weight: bold; text-decoration: none;">➕ Télécharger une photoo</a></p>
+            <p><a href="{% url 'photo_upload' %}" style="color: #4caf50; font-weight: bold; text-decoration: none;">➕ Télécharger une photo</a></p>
         </div>
 
         <!-- Formulaire discret pour ajouter ou modifier directement la photo de profil -->
@@ -45,31 +45,45 @@
         </form>
     </aside>
 
-    <!-- 3. Flux de photos à droite (votre code original arrangé en grille) -->
+    <!-- 3. Flux unique et combiné à droite -->
     <main class="photo-feed" style="flex-grow: 1;">
         <h3 style="margin-top: 0; margin-bottom: 20px;">Flux de publications</h3>
         
-        <div class="photos-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px;">
-            {% for photo in photos %}
-                <div class="photo-card" style="border: 1px solid #eee; padding: 10px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); text-align: center;">
-                    <img src="{{ photo.image.url }}" style="width: 100%; height: 180px; object-fit: cover; border-radius: 4px;">
-                    <p style="margin: 10px 0 0 0; font-weight: 500; color: #333;">{{ photo.caption }}</p>
-                </div>
+        <div class="photos-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;">
+            {% for instance in blogs_and_photos %}
+                
+                {# --- CAS 1 : L'ÉLÉMENT EST UN BLOG --- #}
+                {% if instance.title %}
+                    <div class="blog-card" style="border: 2px solid #4caf50; padding: 10px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); background-color: rgba(251, 192, 45, 0.1); text-align: left;">
+                        <a href="{% url 'view_blog' instance.id %}" style="text-decoration: none; color: inherit;">
+                            <h4 style="margin: 0 0 10px 0; color: #2e7d32;">Billet : {{ instance.title }}</h4>
+                            
+                            {# Affichage de la photo liée au blog si elle existe #}
+                            {% if instance.photo %}
+                                <img src="{{ instance.photo.image.url }}" style="width: 100%; height: 150px; object-fit: cover; border-radius: 4px;">
+                            {% endif %}
+                        </a>
+                        <p style="font-size: 0.85em; color: #666; margin-top: 8px;">
+                            Contributeurs : 
+                            {% for contributor in instance.contributors.all %}
+                                <strong>{{ contributor.username }}</strong>{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </p>
+                    </div>
+
+                {# --- CAS 2 : L'ÉLÉMENT EST UNE PHOTO SIMPLE --- #}
+                {% else %}
+                    <div class="photo-card" style="border: 1px solid #eee; padding: 10px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); text-align: center; background-color: #fff;">
+                        <img src="{{ instance.image.url }}" style="width: 100%; height: 180px; object-fit: cover; border-radius: 4px;">
+                        <p style="margin: 10px 0 0 0; font-weight: 500; color: #333;">{{ instance.caption }}</p>
+                        <small style="color: #888; font-size: 0.8em; display: block; margin-top: 5px;">Posté par : {{ instance.uploader.username }}</small>
+                    </div>
+                {% endif %}
+
             {% empty %}
-                <p style="color: #777; font-style: italic;">Aucune photo partagée pour le moment.</p>
+                <p style="color: #777; font-style: italic; grid-column: 1 / -1;">Aucune publication partagée pour le moment.</p>
             {% endfor %}
         </div>
-        <h2>Blog</h2>
-    <div class="grid-container">
-        {% for blog in blogs %}
-            <div class="post">
-                <a href="{% url 'view_blog' blog.id %}">
-                    <h4>Billet : {{ blog.title }}</h4>
-                    <img src="{{ blog.photo.image.url }}">
-                </a>
-            </div>
-        {% endfor %}
-    </div>
     </main>
 
 </div>

@@ -8,11 +8,12 @@ from django.shortcuts import get_object_or_404
 from django.forms import formset_factory
 from django.db.models import Q
 from itertools import chain
+from django.core.paginator import Paginator
 
 # Create your views here.
 @login_required
 def home(request):
-    # 1. On récupère toutes les photos et blogs pour le flux de droite
+    # 1. On récupère toutes les photos et blogs auquel l'utilisateur est abonné pour le flux de droite
     photos = models.Photo.objects.filter( Q(uploader__in=request.user.follows.all()) )
     #blogs = models.Blog.objects.filter( uploader__in=request.user.follows.all()).exclude(blog_in=blogs)
     blogs = models.Blog.objects.filter( contributors__in=request.user.follows.all() )
@@ -35,14 +36,47 @@ def home(request):
         profile_form = UploadProfilePhotoForm(instance=request.user)
 
     # 3. On envoie le formulaire ET les photos au gabarit HTML
+    paginator = Paginator(blogs_and_photos, 6)  # Affiche 6 éléments par page
+    
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    context = {
+    
+        #'profile_form': profile_form,
+       
+          
+         # 'blogs_and_photos': blogs_and_photos,
+         'page_obj': page_obj
+    }
+    return render(request, 'blog/home.html', context=context)
+
+@login_required
+def photo_feed(request):
+    # 1. On récupère toutes les photos et blogs auquel l'utilisateur est abonné pour le flux de droite
+    photos = models.Photo.objects.filter( Q(uploader__in=request.user.follows.all()) )
+    
+    photos = photos.order_by ('-date_created')
+
+    # 2. On traite le formulaire de modification de la photo de profil
+    if request.method == 'POST' and 'change_profile_photo' in request.POST:
+        # On passe "instance=request.user" pour écraser l'ancienne photo de l'utilisateur connecté
+        profile_form = UploadProfilePhotoForm(request.POST, request.FILES, instance=request.user)
+        if profile_form.is_valid():
+            profile_form.save()
+            return redirect('home')
+    else:
+        # Si c'est une requête GET, on pré-remplit le formulaire avec les données actuelles de l'utilisateur
+        profile_form = UploadProfilePhotoForm(instance=request.user)
+
+    # 3. On envoie le formulaire ET les photos au gabarit HTML
     context = {
         #'photos': photos,
         'profile_form': profile_form,
        # 'blogs': blogs
           
-          'blogs_and_photos': blogs_and_photos,
+          'photos': photos,
     }
-    return render(request, 'blog/home.html', context=context)
+    return render(request, '', context=context)
 
 @login_required
 @permission_required('blog.add_photo', raise_exception=True)  # le blog.add.photo = signifie nom de l'app. add(la permission que l'utilisateur peut faire) nom du modele. ces permissions sont créées en django lorque on créé un modèle lorsque tu es dans le fichiers forms.py de l'application  X et il y'a add, change, delete, view. le .photo fait référence au modele sur lequel tu veux faire l'action (permission) , pour voir comment modifier une permission par rapport à utilisateur ou groupe de utilisateur regarde le tuto de openclassrom attribuez des permissions en utilisant les groupes
